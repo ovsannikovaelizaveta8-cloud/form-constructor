@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор форм — Form</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="constructor.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where, doc, getDoc, setDoc, updateDoc, deleteDoc, orderBy } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAjMoLusTvqSlvJQh2rl3eDuLPGhINMTgI",
+            authDomain: "form-41bb5.firebaseapp.com",
+            projectId: "form-41bb5",
+            storageBucket: "form-41bb5.firebasestorage.app",
+            messagingSenderId: "339960799523",
+            appId: "1:339960799523:web:1662469e18b51bed62ac96",
+            measurementId: "G-SRX4FVSBN2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+        window.firebaseCollection = collection;
+        window.firebaseAddDoc = addDoc;
+        window.firebaseGetDocs = getDocs;
+        window.firebaseQuery = query;
+        window.firebaseWhere = where;
+        window.firebaseDoc = doc;
+        window.firebaseGetDoc = getDoc;
+        window.firebaseSetDoc = setDoc;
+        window.firebaseUpdateDoc = updateDoc;
+        window.firebaseDeleteDoc = deleteDoc;
+        window.firebaseOrderBy = orderBy;
+        
+        onAuthStateChanged(auth, (user) => {
+            if (!user && window.location.pathname.includes('constructor.html')) {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</head>
+<body class="constructor-body">
+    <div class="toolbar">
+        <button class="back-btn" onclick="window.location.href='index.html'">← Назад</button>
+        <input type="text" class="form-title" id="formTitleInput" value="" placeholder="Название формы">
+        <div class="toolbar-actions">
+            <button class="btn-secondary" id="exportPdfBtn">PDF</button>
+            <button class="btn-secondary" id="exportDocxBtn">DOCX</button>
+            <button class="btn-secondary" id="batchGenerateBtn">Пакетная генерация</button>
+            <button class="btn-secondary" id="saveBtn">Сохранить</button>
+            <button class="btn-secondary" id="previewBtn">Предпросмотр</button>
+            <button class="btn-primary" id="publishBtn">Опубликовать</button>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <div class="sidebar-left">
+            <div class="library-tabs">
+                <button class="tab active" data-tab="basic">Базовые</button>
+                <button class="tab" data-tab="system">Системные</button>
+                <button class="tab" data-tab="logic">Логика</button>
+            </div>
+            
+            <div class="library-content">
+                <div class="tab-content active" data-tab="basic" id="tab-basic">
+                    <div class="field-item" draggable="true" data-type="text" data-label="Текст">
+                        <span>Текстовая строка</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="number" data-label="Сумма">
+                        <span>Число (₽)</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="date" data-label="Дата">
+                        <span>Дата</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="table" data-label="Таблица">
+                        <span>Таблица</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="barcode" data-label="QR-код">
+                        <span>QR/Штрихкод</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="phone" data-label="Телефон">
+                        <span>Телефон</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="email" data-label="Email">
+                        <span>Email</span>
+                    </div>
+                </div>
+                
+                <div class="tab-content" data-tab="system" id="tab-system">
+                    <div class="field-item" draggable="true" data-type="current-date" data-label="Текущая дата">
+                        <span>ТекущаяДата</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="doc-number" data-label="Номер документа">
+                        <span>НомерДокумента</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="current-user" data-label="Пользователь">
+                        <span>ТекущийПользователь</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="current-time" data-label="Время">
+                        <span>ТекущееВремя</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="ip-address" data-label="IP адрес">
+                        <span>IPАдрес</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="signature" data-label="ЭЦП">
+                        <span>ЭлектроннаяПодпись</span>
+                    </div>
+                </div>
+
+                <div class="tab-content" data-tab="logic" id="tab-logic">
+                    <div class="field-item" draggable="true" data-type="formula-sum" data-label="Автосумма">
+                        <span>Автосумма таблицы</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="formula" data-label="Формула">
+                        <span>Формула</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="condition" data-label="Условие">
+                        <span>Если/Иначе</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="total" data-label="Итого">
+                        <span>Итого по документу</span>
+                    </div>
+                    <div class="field-item" draggable="true" data-type="vat" data-label="НДС">
+                        <span>НДС 20%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-area">
+            <div class="canvas-container">
+                <div class="document-canvas" id="canvas">
+                    <div class="document-page" id="documentPage">
+                        <div class="empty-canvas-hint">
+                            Перетащите поле сюда
+                            <span style="font-size: 12px;">Из левой панели</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="canvas-controls">
+                <button class="test-data-btn" id="testDataBtn">Тестовые данные</button>
+                <button class="btn-secondary" id="clearCanvasBtn">Очистить всё</button>
+                <span>A4 | 100%</span>
+            </div>
+        </div>
+
+        <div class="sidebar-right">
+            <h3>Свойства поля</h3>
+            <div class="properties" id="propertiesPanel">
+                <div class="property-group">
+                    <label>Выберите поле</label>
+                    <p style="color: #94a3b8; font-size: 13px; margin-top: 8px;">Нажмите на поле, чтобы настроить</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="batchModal" class="batch-modal" style="display: none;">
+        <div class="batch-modal-content">
+            <h3 style="color:#6b1a1a; margin-bottom: 20px;">Пакетная генерация документов</h3>
+            <p>Загрузите CSV файл с данными для заполнения полей.</p>
+            <p style="font-size: 12px; color: #8d6b5a; margin: 10px 0;">Формат: первая строка — заголовки (названия полей), остальные — значения</p>
+            <input type="file" id="csvFileInput" accept=".csv" style="margin: 15px 0;">
+            <div class="batch-actions">
+                <button class="btn-secondary" id="cancelBatchBtn">Отмена</button>
+                <button class="btn-primary" id="generateBatchBtn">Сгенерировать документы</button>
+            </div>
+            <div id="batchProgress" style="margin-top: 15px; display: none;">
+                <div class="progress-bar" style="width: 0%; height: 4px; background: linear-gradient(135deg, #6b1a1a, #8b2c2c); transition: width 0.3s;"></div>
+                <p style="margin-top: 8px; font-size: 12px;" id="progressText">Генерация...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

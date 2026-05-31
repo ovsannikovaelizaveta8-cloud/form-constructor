@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form — конструктор документов</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="landing.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAjMoLusTvqSlvJQh2rl3eDuLPGhINMTgI",
+            authDomain: "form-41bb5.firebaseapp.com",
+            projectId: "form-41bb5",
+            storageBucket: "form-41bb5.firebasestorage.app",
+            messagingSenderId: "339960799523",
+            appId: "1:339960799523:web:1662469e18b51bed62ac96",
+            measurementId: "G-SRX4FVSBN2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+
+        // Отслеживание состояния авторизации
+        onAuthStateChanged(auth, (user) => {
+            const authButtons = document.getElementById('authButtons');
+            if (user && authButtons) {
+                authButtons.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="color: #6b1a1a; font-weight: 500;">${user.email.split('@')[0]}</span>
+                        <button class="btn-secondary" onclick="window.logout()">Выйти</button>
+                    </div>
+                `;
+            } else if (authButtons) {
+                authButtons.innerHTML = `
+                    <button class="btn-secondary" onclick="window.location.href='login.html'">Войти</button>
+                    <button class="btn-primary" onclick="window.location.href='constructor.html'">Попробовать бесплатно</button>
+                `;
+            }
+        });
+        
+        window.logout = async () => {
+            await auth.signOut();
+            localStorage.removeItem('form_user');
+            sessionStorage.removeItem('form_user_temp');
+            window.location.reload();
+        };
+    </script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <span>Form</span>
+            </div>
+            <nav class="nav">
+                <a href="#home">Главная</a>
+                <a href="#templates">Шаблоны</a>
+                <a href="#api">API</a>
+                <a href="#pricing">Цены</a>
+            </nav>
+            <div class="auth-buttons" id="authButtons">
+                <button class="btn-secondary" onclick="window.location.href='login.html'">Войти</button>
+                <button class="btn-primary" onclick="window.location.href='constructor.html'">Попробовать бесплатно</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Создавайте юридически значимые документы без программистов</h1>
+                    <div class="hero-buttons">
+                        <button class="btn-primary btn-large" onclick="window.location.href='constructor.html'">
+                            Создать первую форму
+                        </button>
+                        <button class="btn-secondary btn-large" onclick="showDemoAlert()">Смотреть демо</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <div class="container">
+            <h2>Создайте форму за 3 минуты</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Загрузите шаблон</h3>
+                    <p>Word, Excel или выберите готовый шаблон</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Добавьте поля</h3>
+                    <p>Обведите мышкой места для данных и выберите тип</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Сохраните и используйте</h3>
+                    <p>Готово! Форма работает с вашей CRM</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="templates" class="templates">
+        <div class="container">
+            <h2>Готовые шаблоны</h2>
+            <div class="templates-grid">
+                <div class="template-card">
+                    <div class="template-info">
+                        <h3>Счет на оплату</h3>
+                        <span class="difficulty easy">Easy</span>
+                        <button class="btn-primary" onclick="loadTemplate('invoice')">Использовать</button>
+                    </div>
+                </div>
+                <div class="template-card">
+                    <div class="template-info">
+                        <h3>Акт выполненных работ</h3>
+                        <span class="difficulty pro">Pro</span>
+                        <button class="btn-primary" onclick="loadTemplate('act')">Использовать</button>
+                    </div>
+                </div>
+                <div class="template-card">
+                    <div class="template-info">
+                        <h3>Договор оферты</h3>
+                        <span class="difficulty pro">Pro</span>
+                        <button class="btn-primary" onclick="loadTemplate('offer')">Использовать</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Form — конструктор документов</p>
+        </div>
+    </footer>
+
+    <script>
+        function showDemoAlert() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position:fixed; bottom:20px; right:20px; padding:12px 24px;
+                background:#6b1a1a; color:white; border-radius:8px; z-index:3000;
+                animation: fadeInUp 0.3s ease; cursor:pointer; font-size:14px;
+            `;
+            notification.textContent = 'Перетащите любое поле из левой панели в конструкторе!';
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+            notification.onclick = () => notification.remove();
+        }
+
+        function getRoleName(role) {
+            const names = { admin: 'Администратор', editor: 'Редактор', viewer: 'Просмотр' };
+            return names[role] || role;
+        }
+
+        function loadTemplate(templateType) {
+            localStorage.setItem('form_template_to_load', templateType);
+            window.location.href = 'constructor.html';
+        }
+    </script>
+</body>
+</html>
